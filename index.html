@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A midnight wish for you</title>
+<meta name="claude:search" content="A New Year surprise page with a midnight countdown, tappable stars, a photo strip, a typed letter and fireworks. Navy night sky with gold and coral.">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0d1433;--dusk:#232c63;--gold:#ffd27a;--coral:#ff8f7a;--paper:#fdf8ec}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#0d1433}
+body{font-family:Karla,sans-serif;color:var(--paper);text-align:center;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 80% 8%,#3b2a66 0,transparent 55%),radial-gradient(ellipse at 10% 85%,#5a2c52 0,transparent 55%),linear-gradient(165deg,#060a1f,#0d1433 45%,#232c63)}
+#bg::after{content:"";position:absolute;inset:0;opacity:.12;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bg b{position:absolute;border-radius:50%;background:var(--paper);animation:twinkle 3s ease-in-out infinite alternate}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:40px 18px}
+h1,h2{font-family:Gloock,serif;font-weight:400;line-height:1.15}
+h1{font-size:clamp(2.4rem,9vw,4.5rem)}
+h2{font-size:clamp(1.8rem,6vw,2.8rem)}
+button{font:700 1rem Karla,sans-serif;background:var(--gold);color:var(--night);border:0;border-radius:40px;padding:14px 28px;cursor:pointer;transition:transform .2s}
+button:hover{transform:scale(1.06)}
+#clock{font:2.6rem Gloock,serif;color:var(--gold)}
+#sky{position:relative;width:min(600px,100%);height:320px}
+.star{position:absolute;background:none;color:var(--gold);font-size:2.4rem;padding:6px;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{to{opacity:.45;transform:scale(.85)}}
+#reason{font:1.8rem Caveat,cursive;color:var(--coral);min-height:80px;max-width:420px}
+#strip{display:flex;gap:20px;overflow-x:auto;max-width:100%;padding:20px;scroll-snap-type:x mandatory}
+figure{flex:0 0 220px;scroll-snap-align:center;background:var(--paper);color:var(--night);padding:10px 10px 4px;transform:rotate(-3deg);transition:transform .3s}
+figure:nth-child(even){transform:rotate(3deg)}
+figure:hover{transform:rotate(0) scale(1.05)}
+figure img,.ph{width:100%;height:267px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,var(--coral),var(--gold));font-size:3rem}
+figcaption{font:1.4rem Caveat,cursive;padding:8px}
+#letter{background:var(--paper);color:var(--night);width:min(520px,100%);min-height:300px;padding:30px;text-align:left;font:1.55rem/1.5 Caveat,cursive;white-space:pre-line;border-radius:4px}
+#wish{position:fixed;inset:0;width:100%;z-index:4;border-radius:0;background:#0d1433;color:var(--gold);font:2.4rem Gloock,serif;transform:none}
+#wish[hidden]{display:none}
+#wish small{display:block;margin-top:16px;font:1rem Karla,sans-serif;color:var(--paper)}
+#end{position:relative;justify-content:flex-start;padding:80px 18px 260px;overflow:hidden}
+#end h2{font-size:clamp(2.6rem,11vw,5rem);color:var(--gold);text-shadow:0 0 24px #ffd27a88}
+#end p{font:1.6rem Caveat,cursive;max-width:420px}
+#end p:nth-of-type(2){color:var(--coral)}
+#city{position:absolute;left:0;right:0;bottom:0;height:230px;display:flex;align-items:flex-end}
+#city i{flex:1;background-color:#03040a;background-image:radial-gradient(#ffd27a 1.5px,transparent 2px);background-size:13px 19px;border-top:6px solid #03040a;border-inline:3px solid #03040a;background-clip:padding-box}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<canvas id="fx"></canvas>
+<button id="wish" hidden>Make a wish, Sumi ✨<small>Tap to go back</small></button>
+
+<section>
+  <h1 id="hello"></h1>
+  <p>One year is ending. I saved the last page of it for you.</p>
+  <button id="start">Light up the sky</button>
+</section>
+
+<section id="count">
+  <h2>Until our next year begins</h2>
+  <div id="clock" role="timer"></div>
+</section>
+
+<section>
+  <h2>Catch a star</h2>
+  <p>Each one holds something I love about you.</p>
+  <div id="sky"></div>
+  <p id="reason" aria-live="polite"></p>
+</section>
+
+<section>
+  <h2>Little pieces of us</h2>
+  <div id="strip"></div>
+  <p>Swipe to see more</p>
+</section>
+
+<section>
+  <h2>Before the clock strikes</h2>
+  <div id="letter"></div>
+  <button id="open">Read my letter</button>
+  <button id="boom">Make a wish with me</button>
+</section>
+
+<section id="end">
+  <h2>Happy New Year<br>2027</h2>
+  <p>New year, same favourite person.</p>
+  <p>May your days be bright and your heart be light.</p>
+  <p>Here’s to more walks, more laughs, more us. ❤️</p>
+  <div id="city" aria-hidden="true"></div>
+</section>
+
+<script>
+// ===== EDIT THIS PART =====
+const NAME = "Sumi";
+const REASONS = ["Your smile makes my day.","Your voice feels like home.","Your little craziness is adorable.","You make far away feel close.","You make ordinary moments special. ❤️"];
+const PHOTOS = [["photo1.jpg","Our first walk together. ❤️"],["photo2.jpg","My favourite view"],["photo3.jpg","My favourite smile"],["photo4.jpg","Us"]];
+const LETTER = "Happy New Year, Sumi! ❤️\n\nAs we step into another year, I just want you to know how special you are to me. Thank you for being a part of my journey and giving me memories I'll always cherish.\n\nI genuinely hope this year brings you endless happiness, beautiful moments, success and everything your heart wishes for.\n\nI'm looking forward to all the beautiful moments, memories and little adventures we still have to share. May we laugh a little louder and make ordinary moments unforgettable.\n\nI'm truly glad our paths crossed, and I hope to have you around for many more beautiful chapters.\n\nStay happy, keep smiling and never lose that beautiful spark in you. ❤️";
+// ==========================
+
+const $ = id => document.getElementById(id);
+$("hello").textContent = "Hey, " + NAME;
+
+const midnight = new Date(2027,0,1);
+function tick(){
+  let s = Math.max(0, Math.floor((midnight - Date.now())/1000));
+  if(!s){ $("clock").textContent = "Happy New Year, my love"; return; }
+  const d = Math.floor(s/86400), h = Math.floor(s/3600)%24, m = Math.floor(s/60)%60;
+  $("clock").textContent = (d ? d+"d " : "") + h+"h "+m+"m "+(s%60)+"s";
+}
+tick(); setInterval(tick,1000);
+
+[[10,15],[72,10],[42,40],[14,70],[76,68]].forEach(([x,y],i)=>{
+  const b = document.createElement("button");
+  b.className="star"; b.textContent="★"; b.setAttribute("aria-label","Star "+(i+1));
+  b.style.cssText=`left:${x}%;top:${y}%;animation-delay:${i*.3}s`;
+  b.onclick=()=>{ $("reason").textContent=REASONS[i]; burst(event.clientX,event.clientY,25); };
+  $("sky").append(b);
+});
+
+PHOTOS.forEach(([src,text])=>{
+  const f = document.createElement("figure");
+  f.innerHTML = (src ? `<img src="${src}" alt="${text}">` : `<div class="ph">♥</div>`) + `<figcaption>${text}</figcaption>`;
+  $("strip").append(f);
+});
+
+$("open").onclick = e => {
+  e.target.remove(); let i=0;
+  const t = setInterval(()=>{ $("letter").textContent = LETTER.slice(0,++i); if(i>=LETTER.length) clearInterval(t); },35);
+};
+
+const c = $("fx"), g = c.getContext("2d"); let parts=[];
+function size(){ c.width=innerWidth; c.height=innerHeight; }
+size(); addEventListener("resize",size);
+function burst(x,y,n=90){
+  const col = ["#ffd27a","#ff8f7a","#fdf8ec"][Math.random()*3|0];
+  for(let i=0;i<n;i++){ const a=Math.random()*6.28, v=Math.random()*5+1;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col}); }
+}
+function show(times){ for(let i=0;i<times;i++) setTimeout(()=>burst(Math.random()*c.width, Math.random()*c.height*.6),i*350); }
+(function draw(){
+  g.clearRect(0,0,c.width,c.height);
+  parts = parts.filter(p=>p.life>0);
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.05; p.life-=.012;
+    g.globalAlpha=Math.max(p.life,0); g.fillStyle=p.col; g.fillRect(p.x,p.y,5,5); });
+  requestAnimationFrame(draw);
+})();
+
+$("start").onclick = ()=>{ show(6); setTimeout(()=>$("count").scrollIntoView(),1800); };
+$("boom").onclick = ()=>{ $("wish").hidden=false; show(14); };
+$("wish").onclick = ()=>{ $("wish").hidden=true; };
+
+// Twinkling background stars
+for(let i=0;i<110;i++){
+  const s=document.createElement("b"), d=Math.random()<.1?3:1+Math.random();
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${d}px;height:${d}px;animation-delay:-${Math.random()*6}s;animation-duration:${2+Math.random()*3}s;background:${i%9?"#fdf8ec":"#ffd27a"}`;
+  $("bg").append(s);
+}
+
+// Original background melody, made in the browser
+let audio, player, step=0;
+const NOTES=[523,659,784,659,587,698,880,698,494,587,784,587,523,659,1047,784];
+function note(){
+  const o=audio.createOscillator(), v=audio.createGain(), t=audio.currentTime;
+  o.type="sine"; o.frequency.value=NOTES[step++%NOTES.length];
+  v.gain.setValueAtTime(.12,t); v.gain.exponentialRampToValueAtTime(.001,t+1.4);
+  o.connect(v).connect(audio.destination); o.start(t); o.stop(t+1.5);
+}
+function music(){
+  if(player) return;
+  audio=new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); player=setInterval(note,450);
+}
+// On GitHub Pages: small corner YouTube player at low volume. Elsewhere: the soft tune.
+let song;
+$("start").addEventListener("click", ()=>{
+  if(!location.hostname.endsWith("github.io")) return music();
+  if(song) return;
+  song=document.createElement("iframe");
+  song.title="Our song"; song.allow="autoplay; encrypted-media"; song.referrerPolicy="strict-origin-when-cross-origin";
+  song.src="https://www.youtube.com/embed/hlbTxlBuA-I?autoplay=1&playsinline=1&loop=1&playlist=hlbTxlBuA-I&enablejsapi=1";
+  song.style.cssText="position:fixed;right:10px;bottom:10px;width:200px;height:200px;border:0;border-radius:12px;z-index:6";
+  const send=(func,args=[])=>song.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*");
+  song.onload=()=>[500,1500,3000].forEach(t=>setTimeout(()=>{ send("setVolume",[10]); send("playVideo"); },t));
+  document.body.append(song);
+});
+
+// End page: skyline and rockets
+[45,70,55,90,62,100,50,80,65,40].forEach(h=>{
+  const b=document.createElement("i"); b.style.height=h+"%"; $("city").append(b);
+});
+let rockets=[], atEnd=false;
+new IntersectionObserver(e=>atEnd=e[0].isIntersecting,{threshold:.4}).observe($("end"));
+setInterval(()=>{
+  if(atEnd && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    rockets.push({x:c.width*(.1+Math.random()*.8), y:c.height, top:c.height*(.1+Math.random()*.4)});
+},700);
+(function fly(){
+  rockets=rockets.filter(r=>{
+    r.y-=9; g.globalAlpha=1; g.fillStyle="#ffd27a"; g.fillRect(r.x,r.y,3,16);
+    if(r.y>r.top) return true;
+    burst(r.x,r.y,70); return false;
+  });
+  requestAnimationFrame(fly);
+})();
+</script>
+</body>
+</html>
