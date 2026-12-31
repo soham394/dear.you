@@ -171,19 +171,14 @@ function music(){
   if(player) return;
   audio=new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); player=setInterval(note,450);
 }
-// On GitHub Pages: small corner YouTube player at low volume. Elsewhere: the soft tune.
-let song;
-$("start").addEventListener("click", ()=>{
-  if(!location.hostname.endsWith("github.io")) return music();
-  if(song) return;
-  song=document.createElement("iframe");
-  song.title="Our song"; song.allow="autoplay; encrypted-media"; song.referrerPolicy="strict-origin-when-cross-origin";
-  song.src="https://www.youtube.com/embed/hlbTxlBuA-I?autoplay=1&playsinline=1&loop=1&playlist=hlbTxlBuA-I&enablejsapi=1";
-  song.style.cssText="position:fixed;right:10px;bottom:10px;width:200px;height:200px;border:0;border-radius:12px;z-index:6";
-  const send=(func,args=[])=>song.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*");
-  song.onload=()=>[500,1500,3000].forEach(t=>setTimeout(()=>{ send("setVolume",[10]); send("playVideo"); },t));
-  document.body.append(song);
-});
+// Background music: put a royalty-free file named music.mp3 next to this page
+let track;
+function startSong(){
+  if(track && !track.paused) return;
+  if(!track){ track=new Audio("music.mp3"); track.loop=true; track.volume=.8; track.onerror=music; }
+  track.play().catch(()=>{});
+}
+document.addEventListener("click", startSong);
 
 // End page: skyline and rockets
 [45,70,55,90,62,100,50,80,65,40].forEach(h=>{
